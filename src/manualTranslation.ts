@@ -13,6 +13,7 @@ import {
 import { DeepLApi } from "./deepl";
 import { Logger } from "./logger";
 import { langToName } from "./languages";
+import { splitMessage } from "./messageChunks";
 
 const COMMAND_NAME = "Translate";
 // Select customId carries the source message so the chosen language can be
@@ -128,10 +129,14 @@ async function handleLanguageSelect(
   }
 
   const translated = await deepL.translate(text, targetLanguage);
+  const chunks = splitMessage(translated || "Translation failed.");
   await interaction.editReply({
-    content: translated ?? "Translation failed.",
+    content: chunks[0],
     components: [],
   });
+  for (const chunk of chunks.slice(1)) {
+    await interaction.followUp({ content: chunk, flags: MessageFlags.Ephemeral });
+  }
 }
 
 function languageOptions(): { label: string; value: string }[] {

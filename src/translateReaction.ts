@@ -9,6 +9,7 @@ import {
 import { DeepLApi } from "./deepl";
 import { Logger } from "./logger";
 import { reactionToLanguage } from "./reactions";
+import { splitMessage } from "./messageChunks";
 
 // Register the flag-reaction translation flow:
 // flag emoji → country → DeepL target language → translate → reply.
@@ -49,10 +50,12 @@ export function registerReactionTranslation(
           return;
         }
 
-        await message.reply({
-          content: translated,
-          allowedMentions: { repliedUser: false },
-        });
+        for (const chunk of splitMessage(translated)) {
+          await message.reply({
+            content: chunk,
+            allowedMentions: { repliedUser: false },
+          });
+        }
       } catch (e) {
         logger.error("reaction translation failed:", e);
       }
